@@ -77,7 +77,7 @@ document.getElementById("analyzeBtn").addEventListener("click", async () => {
             render(allRows);
             showStatus("success", `Done! ${data.length} row${data.length > 1 ? "s" : ""} returned.`);
         } else {
-            showStatus("info", "Webhook responded but returned no rows.");
+            showStatus("info", "Webhook triggered.");
         }
     } catch (err) {
         if (WEBHOOK_URL.includes("YOUR_N8N")) {
