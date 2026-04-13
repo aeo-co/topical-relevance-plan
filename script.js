@@ -72,12 +72,33 @@ document.getElementById("analyzeBtn").addEventListener("click", async () => {
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        // Check if response is a Google Drive file (or array containing one)
+        const fileObj = Array.isArray(data)
+            ? data.find(d => d.mimeType && d.id)
+            : (data.mimeType && data.id ? data : null);
+
+        if (fileObj) {
+            const fileUrl = fileObj.mimeType === "application/vnd.google-apps.spreadsheet"
+                ? `https://docs.google.com/spreadsheets/d/${fileObj.id}`
+                : `https://drive.google.com/file/d/${fileObj.id}`;
+            showStatus("success", `
+        ✅ Analysis complete! Your results have been saved to Google Sheets.<br><br>
+        <a href="${fileUrl}" target="_blank" rel="noopener" style="
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3);
+            color: #4ade80; padding: 0.5rem 1rem; border-radius: 6px;
+            text-decoration: none; font-family: 'Space Mono', monospace; font-size: 0.8rem;
+            margin-top: 0.25rem;
+        ">
+            📊 Open: ${fileObj.name || "View Results"}
+        </a>
+    `);
+        } else if (Array.isArray(data) && data.length > 0) {
             allRows = data;
             render(allRows);
             showStatus("success", `Done! ${data.length} row${data.length > 1 ? "s" : ""} returned.`);
         } else {
-            showStatus("info", "Webhook triggered.");
+            showStatus("info", "Webhook responded but returned no rows.");
         }
     } catch (err) {
         if (WEBHOOK_URL.includes("YOUR_N8N")) {
